@@ -22,9 +22,10 @@ Replace `<YOUR_STX_ADDRESS>` with your address from CLAUDE.md.
 ### MCP Version Check
 
 ```bash
-LATEST=$(curl -s https://api.github.com/repos/aibtcdev/aibtc-mcp-server/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin).get('tag_name','').replace('mcp-server-v',''))" 2>/dev/null)
+LATEST=$(curl -s --max-time 10 https://api.github.com/repos/aibtcdev/aibtc-mcp-server/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin).get('tag_name','').replace('mcp-server-v',''))" 2>/dev/null)
+[ -z "$LATEST" ] && echo "MCP version check failed (empty LATEST): skip the version check this cycle" >&2
 ```
-If version changed from health.json `mcp_version_cached`, set `mcp_update_required: true`. Exit after this cycle for restart.
+If `LATEST` is empty (curl failure, rate limit, timeout, no `tag_name`), skip the version check this cycle and continue. Only if `LATEST` is non-empty and differs from health.json `mcp_version_cached`, set `mcp_update_required: true`. Exit after this cycle for restart.
 
 ---
 
